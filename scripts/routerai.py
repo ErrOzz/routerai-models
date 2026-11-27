@@ -24,9 +24,9 @@ from datetime import datetime, timezone
 # ---- Settings -------------------------------------------------------------
 DEFAULT_URL = "https://routerai.ru/api/v1/models"
 # Input types added to every model, even if the API does not list them
-ALWAYS_INPUT = ["file"]
+ALWAYS_INPUT = ["pdf"]
 # Order of input types in the snippet; unknown types go last
-INPUT_ORDER = ["text", "image", "file", "audio", "video"]
+INPUT_ORDER = ["text", "image", "pdf", "audio", "video"]
 # Effort levels assumed when the API lists reasoning_effort (the API does not report the levels)
 EFFORT_LEVELS = ["low", "medium", "high"]
 # Suffix of the sibling model that is the same model with reasoning mode "pro"

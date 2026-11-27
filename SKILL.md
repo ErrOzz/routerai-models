@@ -93,5 +93,5 @@ Use the provider id from the config if it is not `routerai`. To check that a key
 - The output limit defaults to 32000; the user adjusts it per model.
 - Reasoning effort levels are assumed to be low, medium and high when the API lists `reasoning_effort`.
 - The `pro` variant is added only when the API list has a model with the same id plus `-pro`. The variant body is fixed in the script (`reasoning.mode = "pro"`). Use `show <id>-pro` to confirm that its description says it is the same model with reasoning pro.
-- `file` is added to the input types of every model on purpose, even when the API does not list it. Older entries may still say `pdf`: the first update turns it into `file`, which is intended.
+- `pdf` is added to the input types of every model on purpose, even when the API does not list it. Older entries may still say `file`: the first update turns it into `pdf`, which is intended.
 - Models of the `anthropic` vendor get `compatibility.cacheFormat = "anthropic"` (request caching through the gateway). If Claude requests start failing with a cache_control error, remove that line from the entry.

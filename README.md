@@ -49,7 +49,7 @@ Details worth knowing:
 
 - Prices from the API are rubles per single token. The script shows rubles per 1M tokens. The model name in the config carries the price as `input/output ₽`.
 - Models are grouped by vendor (alphabetical), and inside a group sorted by input price, highest first, unless you ask for a different order.
-- `pdf` is added to the input types of every model. Audio and video are added when the API lists them.
+- `pdf` is added to the input types of every model. Other input types (`image`, `audio`, `video`, `file`) are kept only when the API lists them.
 - The `pro` variant (`reasoning.mode = "pro"`) is added only when the API has a sibling model with the same id plus `-pro`. The agent asks before adding it to an existing entry.
 - Anthropic models get `compatibility.cacheFormat = "anthropic"`.
 - The output limit (`limit.output`, default 32000) and reasoning effort levels are not in the API; they are your choice and are never overwritten on update.

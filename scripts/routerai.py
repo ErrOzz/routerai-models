@@ -15,6 +15,7 @@ Standard library only, Python 3.8+.
 """
 
 import argparse
+import io
 import json
 import math
 import sys
@@ -256,7 +257,7 @@ def show_model(model):
 def main():
     # Keep UTF-8 output even on a Windows console with a legacy code page
     for stream in (sys.stdout, sys.stderr):
-        if hasattr(stream, "reconfigure"):
+        if isinstance(stream, io.TextIOWrapper):
             stream.reconfigure(encoding="utf-8")
 
     parser = argparse.ArgumentParser(description="Read-only helper for the RouterAI model list.")

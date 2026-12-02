@@ -40,7 +40,7 @@ Use your provider id if it is not `routerai`. Check with `opencode auth list`.
 
 | Request | Result |
 |---|---|
-| "Find a cheap model with 1M context" | `search` table: id, context, price, input types |
+| "Find a cheap model with 1M context" | `search` table: id, context, price, input types (several queries at once: `search luna "gemini carbon"`) |
 | "Add openai/gpt-6-luna" | New entry in your `models` block, in the right place |
 | "Update all models" | Names (with prices), context, capabilities refreshed; models reordered |
 | "Remove gemini-4-argon" | Entry deleted, leftover references to it reported |

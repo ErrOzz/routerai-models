@@ -2,7 +2,9 @@
 """Read-only helper for the RouterAI model list. It never writes any config file.
 
 Commands:
-  search  <words>   compact table of matching models
+  search  <query> [<query> ...]
+                    compact table of matching models; every argument is a separate
+                    search (quote a multi-word query), an exact id returns that model only
   show    <id>      full details of one model (prices, modalities, parameters, description)
   snippet <id> ...  ready-to-paste OpenCode model entries
 
@@ -27,7 +29,7 @@ DEFAULT_URL = "https://routerai.ru/api/v1/models"
 # Input types added to every model, even if the API does not list them
 ALWAYS_INPUT = ["pdf"]
 # Order of input types in the snippet; unknown types go last
-INPUT_ORDER = ["text", "image", "pdf", "audio", "video"]
+INPUT_ORDER = ["text", "image", "pdf", "file", "audio", "video"]
 # Effort levels assumed when the API lists reasoning_effort (the API does not report the levels)
 EFFORT_LEVELS = ["low", "medium", "high"]
 # Suffix of the sibling model that is the same model with reasoning mode "pro"
@@ -198,15 +200,23 @@ def new_snippet(model, models, output_limit, no_pro):
     return "\n".join(lines)
 
 
-def run_search(models, words):
-    terms = [t for w in words for t in w.split()]
+def search_hits(models, query):
+    text = query.strip()
+    # An exact id means the caller wants that model only, not every id that contains it
+    exact = find_model(models, text) if text else None
+    if exact is not None:
+        return [exact]
+    terms = text.lower().split()
     hits = []
     for m in models:
         hay = ("%s %s" % (m.get("id") or "", m.get("name") or "")).lower()
-        if all(t.lower() in hay for t in terms):
+        if all(t in hay for t in terms):
             hits.append(m)
     hits.sort(key=lambda m: int(m.get("created") or 0), reverse=True)
+    return hits
 
+
+def print_hits(models, hits):
     print("%d model(s) found" % len(hits))
     if not hits:
         return
@@ -228,6 +238,16 @@ def run_search(models, words):
         print(row.format(m["id"], ctx, price_text(m), ",".join(input_modalities(m)), format_date(m), " ".join(flags)))
     if len(hits) > MAX_ROWS:
         print("... %d more, refine the query" % (len(hits) - MAX_ROWS))
+
+
+def run_search(models, queries):
+    # Every argument is its own search; the words inside one quoted argument must all match
+    queries = [q for q in queries if q.strip()] or [""]
+    multiple = len(queries) > 1
+    for i, query in enumerate(queries):
+        if multiple:
+            print(("\n" if i else "") + "== %s ==" % query)
+        print_hits(models, search_hits(models, query))
 
 
 def show_model(model):
@@ -262,7 +282,7 @@ def main():
 
     parser = argparse.ArgumentParser(description="Read-only helper for the RouterAI model list.")
     parser.add_argument("command", choices=["search", "show", "snippet"])
-    parser.add_argument("query", nargs="*", help="search words, or model ids for show/snippet")
+    parser.add_argument("query", nargs="*", help="search queries (one search per argument), or model ids for show/snippet")
     parser.add_argument("--output", type=int, default=32000)
     parser.add_argument("--no-pro", action="store_true")
     parser.add_argument("--url", default=DEFAULT_URL)

@@ -19,7 +19,7 @@ Keep the RouterAI model entries in the user's OpenCode config correct and up to 
 `scripts/routerai.py` lives in this skill's directory (the base directory shown when the skill is loaded; use the full path from it in commands). Run it with `python` (on Windows use `py -3` if `python` is not found). Standard library only.
 
 ```
-python scripts/routerai.py search <words>        # compact table; add several words to narrow down
+python scripts/routerai.py search <query> [<query> ...]   # compact table; one search per argument
 python scripts/routerai.py show <id>             # full details incl. cache prices and description
 python scripts/routerai.py snippet <id> [<id>]   # ready-to-paste config entries
 ```
@@ -30,7 +30,7 @@ Options for `snippet`: `--output N` (output limit for a new model, default 32000
 
 Warnings go to stderr. Read them and pass the important ones on to the user (price differences, pro sibling).
 
-Use `search` first when the user gives only a rough name. Pick the exact `id` from the table; do not guess ids.
+Each argument of `search` is a separate search, and results are printed one section per argument (`== query ==`), with `0 model(s) found` for a miss. To narrow one search by several words, quote them together: `search "gemini carbon"`. An argument that equals a model id exactly returns only that model. Several ids can also go to `show` and `snippet` in one call. Use `search` first when the user gives only a rough name. Pick the exact `id` from the table; do not guess ids.
 
 ## Finding the config
 
@@ -49,7 +49,7 @@ Use `search` first when the user gives only a rough name. Pick the exact `id` fr
 ## Update models
 
 1. Read the `models` object and list the ids. Update the ones the user named, or all if they asked for all.
-2. Run `snippet` for those ids and compare with the current entries field by field.
+2. Run `snippet` for those ids in one call (`snippet id1 id2 id3`; ids separated by spaces) and compare with the current entries field by field.
 3. Update only these fields: `name` (short name and price), `capabilities.tools`, `capabilities.input`, `capabilities.output`, `capabilities.reasoning.supported`, `limit.context`, `compatibility.cacheFormat`. A missing `reasoning` block in the snippet means the same as `"supported": false` in an entry.
 4. Never change `limit.output`, `variants`, `capabilities.reasoning.effort` or any key the script does not produce. These are the user's choices: the API reports neither output limits nor effort levels.
 5. If a field differs and the entry has a comment that explains the difference (for example audio left out on purpose), keep the entry as is and mention it.
